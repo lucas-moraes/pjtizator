@@ -7,6 +7,8 @@ use leptos::*;
 use wasm_bindgen::JsCast;
 use web_sys::HtmlInputElement;
 
+use crate::components::utils::mask_currency;
+
 #[component]
 fn App() -> impl IntoView {
     let (salary, set_salary) = create_signal(String::new());
@@ -15,58 +17,37 @@ fn App() -> impl IntoView {
     let (vale, set_vale) = create_signal(String::new());
     let (plr, set_plr) = create_signal(String::new());
 
-    let format_currency = |value: &str| -> String {
-        let numeric_value: String = value.chars().filter(|c| c.is_digit(10)).collect();
-        let numeric_value = if numeric_value.is_empty() {
-            "000".to_string()
-        } else {
-            format!("{:0>3}", numeric_value)
-        };
-
-        let numero: f64 = numeric_value.parse::<f64>().unwrap() / 100.0;
-
-        // Formatando o número como moeda manualmente
-        let formatted_value = format!("{:.2}", numero);
-        let formatted_value = formatted_value.replace(".", ",");
-        format!("R$ {}", formatted_value)
-    };
-
     let handle_input_salary = move |ev: web_sys::Event| {
         let input_element = ev.target().unwrap().dyn_into::<HtmlInputElement>().unwrap();
-        let input_value = input_element.value();
-        let formatted_value = format_currency(&input_value);
+        let formatted_value = mask_currency(&input_element.value());
         input_element.set_value(&formatted_value);
         set_salary.set(formatted_value);
     };
 
     let handle_input_deductions_clt = move |ev: web_sys::Event| {
         let input_element = ev.target().unwrap().dyn_into::<HtmlInputElement>().unwrap();
-        let input_value = input_element.value();
-        let formatted_value = format_currency(&input_value);
+        let formatted_value = mask_currency(&input_element.value());
         input_element.set_value(&formatted_value);
         set_deduct_clt.set(formatted_value);
     };
 
     let handle_input_deductions_pj = move |ev: web_sys::Event| {
         let input_element = ev.target().unwrap().dyn_into::<HtmlInputElement>().unwrap();
-        let input_value = input_element.value();
-        let formatted_value = format_currency(&input_value);
+        let formatted_value = mask_currency(&input_element.value());
         input_element.set_value(&formatted_value);
         set_deduct_pj.set(formatted_value);
     };
 
     let handle_input_vale = move |ev: web_sys::Event| {
         let input_element = ev.target().unwrap().dyn_into::<HtmlInputElement>().unwrap();
-        let input_value = input_element.value();
-        let formatted_value = format_currency(&input_value);
+        let formatted_value = mask_currency(&input_element.value());
         input_element.set_value(&formatted_value);
         set_vale.set(formatted_value);
     };
 
     let handle_input_plr = move |ev: web_sys::Event| {
         let input_element = ev.target().unwrap().dyn_into::<HtmlInputElement>().unwrap();
-        let input_value = input_element.value();
-        let formatted_value = format_currency(&input_value);
+        let formatted_value = mask_currency(&input_element.value());
         input_element.set_value(&formatted_value);
         set_plr.set(formatted_value);
     };
@@ -78,7 +59,7 @@ fn App() -> impl IntoView {
               </p>
             </header>
             <section>
-            <div class="uk-container-expand'">
+            <div class="uk-container-expand">
                 <div  class="uk-grid-small uk-grid-match" uk-grid>
                     <div class="uk-child-width-1-2@m uk-flex uk-flex-middle">
                         <div class="uk-card uk-card-body ">
@@ -174,7 +155,7 @@ fn App() -> impl IntoView {
         </section>
         <footer class="footer-advise">
             <p class="footer-advise-text">
-                "2026 - Feito com ❤️ e Rust versão 1.6.0 "
+                "2026 - Feito com ❤️ e Rust versão 1.5.1 "
             </p>
         </footer>
 
@@ -182,5 +163,6 @@ fn App() -> impl IntoView {
 }
 
 fn main() {
+    console_error_panic_hook::set_once();
     mount_to_body(|| view! { <App/>});
 }

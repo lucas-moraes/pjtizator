@@ -1,4 +1,5 @@
 use leptos::*;
+use crate::components::utils::{format_currency, parse_currency};
 
 struct CompanyFees {
     inss_company: f64,
@@ -9,12 +10,6 @@ struct CompanyFees {
     sum: f64,
     vacancy_fund_proportional: f64,
     salary_13_fund_proportional: f64,
-}
-
-fn format_currency(value: f64) -> String {
-    let int_value = (value * 100.0).round() as i64;
-    let formatted = format!("{}.{:02}", int_value / 100, int_value % 100);
-    format!("R$ {}", formatted.replace(".", ","))
 }
 
 #[component]
@@ -155,23 +150,23 @@ pub fn Clt(
             </p>
             <ul class="uk-list uk-list-hyphen">
                 <li class="uk-text-primary">
-                    {move || format!("Salário bruto: {}", format_currency(salary.get().replace("R$ ", "").replace(".", "").replace(",", ".").trim().parse().unwrap_or(0.0)))}
+                    {move || format!("Salário bruto: {}", format_currency(parse_currency(&salary.get())))}
                 </li>
                 <li class="uk-text-danger">
-                    {move || format!("Desconto do INSS: {}", format_currency(calc_inss(salary.get().replace("R$ ", "").replace(".", "").replace(",", ".").trim().parse().unwrap_or(0.0))))}
+                    {move || format!("Desconto do INSS: {}", format_currency(calc_inss(parse_currency(&salary.get()))))}
                 </li>
                 <li class="uk-text-danger">
                     {move || format!("Desconto do IRRF: {}", {
-                        let salary_value = salary.get().replace("R$ ", "").replace(".", "").replace(",", ".").trim().parse().unwrap_or(0.0);
+                        let salary_value = parse_currency(&salary.get());
                         let inss = calc_inss(salary_value);
                         format_currency(calc_irrf(salary_value - inss))
                     })}
                 </li>
                 <li class="uk-text-danger">
-                    {move || format!("Descontos do diversos: {}", format_currency(deduct_clt.get().replace("R$ ", "").replace(".", "").replace(",", ".").trim().parse().unwrap_or(0.0)))}
+                    {move || format!("Descontos do diversos: {}", format_currency(parse_currency(&deduct_clt.get())))}
                 </li>
                 <li class="uk-text-primary">
-                    {move || format!("PLR divido por 12: {}", format_currency(plr.get().replace("R$ ", "").replace(".", "").replace(",", ".").trim().parse().unwrap_or(0.0) / 12.0))}
+                    {move || format!("PLR divido por 12: {}", format_currency(parse_currency(&plr.get()) / 12.0))}
                 </li>
                 <li class="uk-text-primary">
                     {move || format!("Salário liquido: {}", format_currency(calc_net_salary()))}

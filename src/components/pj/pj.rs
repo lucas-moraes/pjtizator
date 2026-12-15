@@ -1,4 +1,5 @@
 use leptos::*;
+use crate::components::utils::{format_currency, parse_currency};
 
 struct CurrencyCorporate {
     billing: f64,
@@ -14,12 +15,6 @@ struct ProLaborePercent {
     pro_labore: f64,
     inss_pro_labore: f64,
     irrf_pro_labore: f64,
-}
-
-fn format_currency(value: f64) -> String {
-    let int_value = (value * 100.0).round() as i64;
-    let formatted = format!("{}.{:02}", int_value / 100, int_value % 100);
-    format!("R$ {}", formatted.replace(".", ","))
 }
 
 #[component]
@@ -251,14 +246,14 @@ pub fn Pj(
                             {move || format!("IRRF sobre pro-labore: {}", format_currency(pro_labore_percentage().irrf_pro_labore))}
                         </li>
                         <li class="uk-text-danger">
-                            {move || format!("Despesas diversas: {}", format_currency(deduct_pj.get().replace("R$ ", "").replace(".", "").replace(",", ".").trim().parse().unwrap_or(0.0)))}
+                            {move || format!("Despesas diversas: {}", format_currency(parse_currency(&deduct_pj.get())))}
                         </li>
 
 
                     </ul>
                         <p class="uk-text-bolder">
                             {move || format!("Lucro líquido: {}", {
-                                let net_profit = calc_anexo_III().billing - calc_anexo_III().tax_payable - pro_labore_percentage().inss_pro_labore - pro_labore_percentage().irrf_pro_labore - deduct_pj.get().replace("R$ ", "").replace(".", "").replace(",", ".").trim().parse().unwrap_or(0.0);
+                                let net_profit = calc_anexo_III().billing - calc_anexo_III().tax_payable - pro_labore_percentage().inss_pro_labore - pro_labore_percentage().irrf_pro_labore - parse_currency(&deduct_pj.get());
                                 format_currency(net_profit)
                             })}
                         </p>
@@ -284,13 +279,13 @@ pub fn Pj(
                             {move || format!("INSS sobre pro-labore: {}", format_currency(pro_labore_minimum().inss_pro_labore))}
                         </li>
                         <li class="uk-text-danger">
-                            {move || format!("Despesas diversas: {}", format_currency(deduct_pj.get().replace("R$ ", "").replace(".", "").replace(",", ".").trim().parse().unwrap_or(0.0)))}
+                            {move || format!("Despesas diversas: {}", format_currency(parse_currency(&deduct_pj.get())))}
                         </li>
                     </ul>
                     <hr class="uk-divider-small" />
                     <p class="uk-text-bolder">
                         {move || format!("Lucro líquido: {}", {
-                            let net_profit = calc_anexo_V().billing - calc_anexo_V().tax_payable - pro_labore_minimum().inss_pro_labore - deduct_pj.get().replace("R$ ", "").replace(".", "").replace(",", ".").trim().parse().unwrap_or(0.0);
+                            let net_profit = calc_anexo_V().billing - calc_anexo_V().tax_payable - pro_labore_minimum().inss_pro_labore - parse_currency(&deduct_pj.get());
                                 format_currency(net_profit)
                         })}
                     </p>
